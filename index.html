@@ -1,0 +1,107 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>SafeRoute | Smart Evacuation Planner</title>
+  <link rel="stylesheet" href="https://unpkg.com/leaflet@1.9.4/dist/leaflet.css">
+  <link rel="stylesheet" href="style.css">
+  <script src="https://unpkg.com/leaflet@1.9.4/dist/leaflet.js" defer></script>
+  <script src="script.js" defer></script>
+</head>
+<body>
+  <header class="topbar">
+    <div class="brand">
+      <div class="brand-mark">SR</div>
+      <div>
+        <div class="eyebrow">SMART EMERGENCY RESPONSE</div>
+        <h1>SafeRoute</h1>
+        <p>Live hazard monitoring &amp; evacuation route planner</p>
+      </div>
+    </div>
+    <span id="connectionBadge" class="badge neutral">Disconnected</span>
+  </header>
+
+  <main class="container">
+    <section class="panel connection-panel">
+      <div class="section-title">
+        <div><span class="step">01</span><h2>Device connection</h2></div>
+        <button id="refreshPorts" class="button secondary small" type="button">Refresh ports</button>
+      </div>
+      <form id="connectionForm" class="connection-form">
+        <label for="deviceIp">ESP8266 serial port</label>
+        <div class="input-row">
+          <select id="deviceIp" required><option value="">Loading ports...</option></select>
+          <button class="button primary" type="submit">Connect device</button>
+          <button class="button secondary" id="disconnectButton" type="button">Disconnect</button>
+        </div>
+      </form>
+      <p id="connectionMessage" class="muted">Connect your NodeMCU to this computer using USB. Close Arduino Serial Monitor first.</p>
+    </section>
+
+    <section id="alertBanner" class="alert-banner neutral" role="status">
+      <div class="alert-symbol">●</div>
+      <div><h2 id="alertTitle">Monitoring hazards</h2><p id="alertMessage">Waiting for live sensor readings.</p></div>
+      <span class="alert-state" id="alertState">STANDBY</span>
+    </section>
+
+    <section class="sensor-grid">
+      <article class="panel sensor-card">
+        <div class="sensor-top"><span class="sensor-icon">🔥</span><span class="sensor-label">01 / FIRE</span></div>
+        <p class="muted">Flame sensor</p><h2 id="fireValue">Unknown</h2><span id="fireDetail" class="detail">Waiting for data</span>
+      </article>
+      <article class="panel sensor-card">
+        <div class="sensor-top"><span class="sensor-icon">💧</span><span class="sensor-label">02 / WATER</span></div>
+        <p class="muted">Water sensor</p><h2 id="waterValue">—</h2><span id="waterDetail" class="detail">Raw reading / 1023</span>
+      </article>
+      <article class="panel sensor-card">
+        <div class="sensor-top"><span class="sensor-icon">🔔</span><span class="sensor-label">03 / ALARM</span></div>
+        <p class="muted">Buzzer</p><h2 id="buzzerValue">Unknown</h2><span class="detail">Alarm output status</span>
+      </article>
+      <article class="panel sensor-card">
+        <div class="sensor-top"><span class="sensor-icon">💡</span><span class="sensor-label">04 / INDICATOR</span></div>
+        <p class="muted">Onboard LED</p><h2 id="ledValue">Unknown</h2><span class="detail">Assumed to follow alarmActive</span>
+      </article>
+    </section>
+
+    <section class="panel map-panel">
+      <div class="section-heading">
+        <div><span class="step">02</span><h2>Live evacuation map</h2><p class="muted">Device location, destination and calculated route</p></div>
+        <span id="gpsBadge" class="badge neutral">GPS unavailable</span>
+      </div>
+      <div id="map" aria-label="Live evacuation map"></div>
+      <div class="map-legend">
+        <span><i class="dot device-dot"></i> Device location</span>
+        <span><i class="dot destination-dot"></i> Configured destination</span>
+        <span><i class="route-swatch"></i> Suggested route</span>
+      </div>
+      <p id="mapMessage" class="muted">Waiting for GPS coordinates from the device.</p>
+    </section>
+
+    <section class="panel destination-panel">
+      <div class="section-heading"><div><span class="step">03</span><h2>Evacuation destination</h2></div></div>
+      <p class="muted">Enter coordinates for a verified safe assembly point or shelter. SafeRoute does not independently verify whether a destination is safe.</p>
+      <form id="destinationForm" class="destination-form">
+        <div><label for="destinationName">Destination name</label><input id="destinationName" value="Configured safe point" maxlength="80" required></div>
+        <div><label for="destinationLat">Latitude</label><input id="destinationLat" type="number" step="any" min="-90" max="90" placeholder="e.g. 30.7333" required></div>
+        <div><label for="destinationLon">Longitude</label><input id="destinationLon" type="number" step="any" min="-180" max="180" placeholder="e.g. 76.7794" required></div>
+        <button class="button primary" type="submit">Set destination</button>
+      </form>
+      <p id="destinationMessage" class="muted">No destination configured. Enter coordinates before using route planning.</p>
+    </section>
+
+    <section class="panel route-panel">
+      <div class="section-heading"><div><span class="step">04</span><h2>Evacuation route</h2></div><span class="route-tag">ADVISORY</span></div>
+      <div class="route-stats">
+        <div><span class="muted">Distance</span><strong id="routeDistance">—</strong></div>
+        <div><span class="muted">Estimated travel time</span><strong id="routeDuration">—</strong></div>
+      </div>
+      <p id="routeStatus">A route can be requested when a hazard is detected and valid GPS coordinates and a destination are available.</p>
+      <a id="googleMapsLink" class="button-link" href="#" target="_blank" rel="noopener noreferrer" hidden>Open directions in Google Maps ↗</a>
+      <p class="safety-note">Routing is advisory. Road closures, floodwater, fire and emergency restrictions may not appear on this map. Follow emergency services and use a route only if it is confirmed safe.</p>
+    </section>
+
+    <footer><span>SafeRoute <span class="footer-dot">•</span> Smart Evacuation Planner</span><span id="lastUpdated">No live reading received</span></footer>
+  </main>
+</body>
+</html>
